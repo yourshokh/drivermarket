@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Available drivers</h3>
+<form method="get" style="margin-bottom:14px">
+  <div style="display:grid;grid-template-columns:2fr 100px 100px 100px 100px 100px;gap:10px;align-items:end">
+    <div><label>Search</label><input type="text" name="q" value="{{ q }}" placeholder="Name, schedule, violations"></div>
+    <div><label>State</label><input type="text" name="state" maxlength="2" value="{{ state }}"></div>
+    <div><label>Min exp</label><input type="number" name="min_exp" min="0" value="{{ min_exp }}"></div>
+    <div><label>Night</label>
+      <select name="night">
+        <option value="">Any</option>
+        <option value="1" {% if night=='1' %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+    <div><label>Amazon</label>
+      <select name="amazon">
+        <option value="">Any</option>
+        <option value="1" {% if amazon=='1' %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+    <div><label>Deposit</label>
+      <select name="deposit">
+        <option value="">Any</option>
+        <option value="1" {% if deposit=='1' %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn" href="{{ url_for('public.drivers') }}">Reset</a>
+  </div>
+</form>
+
+<div class="grid">
+{% for d in drivers %}
+  <div class="card">
+    {% if d.dr_cdl_key %}
+      {% set cdl_url = d.dr_cdl_key if d.dr_cdl_key.startswith('http') else url_for('public.media_cdl', filename=d.dr_cdl_key) %}
+      <img src="{{ cdl_url }}" alt="CDL">
+    {% endif %}
+
+    <h4 style="margin:8px 0">{{ d.full_name }}</h4>
+    <div class="badge">{{ d.dr_state }}</div>
+    <div style="margin-top:6px">Experience: <b>{{ d.dr_experience }}</b> yrs</div>
+    <div>Night time driving: <b>{{ 'Yes' if d.dr_nighttimedriving else 'No' }}</b></div>
+    <div>Amazon experience: <b>{{ 'Yes' if d.dr_amazonexperience else 'No' }}</b></div>
+    <div style="margin-top:10px">
+      <a class="btn btn-primary" href="{{ url_for('public.driver_detail', dr_id=d.dr_id) }}">View Driver</a>
+    </div>
+  </div>
+{% else %}
+  <p>No drivers match your filter.</p>
+{% endfor %}
+</div>
+{% endblock %}

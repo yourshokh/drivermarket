@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Admin — Drivers</h3>
+<p><a class="btn" href="{{ url_for('public.drivers') }}">← Back to Drivers</a></p>
+
+<h4>Add new driver</h4>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="_action" value="create">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+    <div><label>First name</label><input name="dr_firstname" required></div>
+    <div><label>Last name</label><input name="dr_lastname" required></div>
+    <div><label>DOB</label><input type="date" name="dr_dateofbirth" required></div>
+    <div><label>Experience (yrs)</label><input type="number" min="0" name="dr_experience" required></div>
+    <div><label>State (e.g. TX)</label><input name="dr_state" maxlength="2" required></div>
+    <div><label>Night driving</label><input type="checkbox" name="dr_nighttimedriving"></div>
+    <div><label>Amazon exp</label><input type="checkbox" name="dr_amazonexperience"></div>
+    <div><label>Deposit</label><input type="checkbox" name="dr_deposit"></div>
+    <div style="grid-column:1/3"><label>Schedule</label><input name="dr_schedule"></div>
+    <div style="grid-column:3/5"><label>Violations</label><input name="dr_violations"></div>
+    <div style="grid-column:1/3"><label>CDL image</label><input type="file" name="cdl_image" accept="image/*"></div>
+  </div>
+  <div style="margin-top:10px">
+    <button class="btn btn-primary" type="submit">Add Driver</button>
+  </div>
+</form>
+
+<h4 style="margin-top:24px">All drivers</h4>
+<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%">
+  <thead><tr>
+    <th>Name</th><th>State</th><th>Exp</th><th>Sold</th><th>Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for d in drivers %}
+    <tr>
+      <td><a href="{{ url_for('public.driver_detail', dr_id=d.dr_id) }}" target="_blank">{{ d.full_name }}</a></td>
+      <td>{{ d.dr_state }}</td>
+      <td>{{ d.dr_experience }}</td>
+      <td>{{ 'Yes' if d.is_sold else 'No' }}</td>
+      <td style="white-space:nowrap">
+        {% if not d.is_sold %}
+          <form method="post" action="{{ url_for('admin.drivers_mark_sold', dr_id=d.dr_id) }}" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn" type="submit">Mark sold</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.drivers_delete', dr_id=d.dr_id) }}" style="display:inline" onsubmit="return confirm('Delete this driver?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+
+    <!-- Collapsible inline editor for this driver -->
+    <tr>
+      <td colspan="5">
+        <details>
+          <summary style="cursor:pointer">✏️ Edit {{ d.full_name }}</summary>
+          <form method="post" action="{{ url_for('admin.drivers_update', dr_id=d.dr_id) }}" enctype="multipart/form-data" style="margin-top:10px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+              <div><label>First name</label><input name="dr_firstname" value="{{ d.dr_firstname }}" required></div>
+              <div><label>Last name</label><input name="dr_lastname" value="{{ d.dr_lastname }}" required></div>
+              <div><label>DOB</label><input type="date" name="dr_dateofbirth" value="{{ d.dr_dateofbirth }}"></div>
+              <div><label>Experience (yrs)</label><input type="number" min="0" name="dr_experience" value="{{ d.dr_experience }}" required></div>
+              <div><label>State</label><input name="dr_state" maxlength="2" value="{{ d.dr_state }}" required></div>
+              <div><label>Night driving</label><input type="checkbox" name="dr_nighttimedriving" {% if d.dr_nighttimedriving %}checked{% endif %}></div>
+              <div><label>Amazon exp</label><input type="checkbox" name="dr_amazonexperience" {% if d.dr_amazonexperience %}checked{% endif %}></div>
+              <div><label>Deposit</label><input type="checkbox" name="dr_deposit" {% if d.dr_deposit %}checked{% endif %}></div>
+              <div style="grid-column:1/3"><label>Schedule</label><input name="dr_schedule" value="{{ d.dr_schedule or '' }}"></div>
+              <div style="grid-column:3/5"><label>Violations</label><input name="dr_violations" value="{{ d.dr_violations or '' }}"></div>
+              <div style="grid-column:1/3">
+                <label>Replace CDL image (optional)</label>
+                <input type="file" name="cdl_image" accept="image/*">
+              </div>
+              {% if d.dr_cdl_key %}
+              <div style="grid-column:3/5;align-self:end">
+                <small>Current: <a href="{{ url_for('public.media_cdl', filename=d.dr_cdl_key) }}" target="_blank">{{ d.dr_cdl_key }}</a></small>
+              </div>
+              {% endif %}
+            </div>
+            <div style="margin-top:10px">
+              <button class="btn btn-primary" type="submit">Save</button>
+            </div>
+          </form>
+        </details>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

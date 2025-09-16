@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Driver not found</h3>
+<p>The driver you requested does not exist or has been removed.</p>
+<a class="btn" href="{{ url_for('public.home') }}">Back to list</a>
+{% endblock %}

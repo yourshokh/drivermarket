@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ driver.full_name }}</h3>
+<p><a class="btn" href="{{ url_for('public.drivers') }}">← Back to Drivers</a></p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+  <div>
+    {% if driver.dr_cdl_key %}
+      {% set cdl_url = driver.dr_cdl_key if driver.dr_cdl_key.startswith('http') else url_for('public.media_cdl', filename=driver.dr_cdl_key) %}
+      <img style="max-height:300px" src="{{ cdl_url }}" alt="CDL image">
+    {% endif %}
+
+    <ul>
+      <li><b>DOB:</b> {{ driver.dr_dateofbirth }}</li>
+      <li><b>State:</b> {{ driver.dr_state }}</li>
+      <li><b>Experience:</b> {{ driver.dr_experience }} years</li>
+      <li><b>Night time driving:</b> {{ 'Yes' if driver.dr_nighttimedriving else 'No' }}</li>
+      <li><b>Amazon experience:</b> {{ 'Yes' if driver.dr_amazonexperience else 'No' }}</li>
+      <li><b>Deposit paid:</b> {{ 'Yes' if driver.dr_deposit else 'No' }}</li>
+      {% if driver.dr_schedule %}<li><b>Schedule:</b> {{ driver.dr_schedule }}</li>{% endif %}
+      {% if driver.dr_violations %}<li><b>Violations:</b> {{ driver.dr_violations }}</li>{% endif %}
+      <li><b>Status:</b> {{ 'SOLD' if driver.is_sold else 'Available' }}</li>
+    </ul>
+  </div>
+
+  <div>
+    {% set is_admin = current_user.is_authenticated and current_user.role in ['admin','superuser'] %}
+
+    {% if not is_admin %}
+      <h4>Contact Admin about this driver</h4>
+
+      {% if driver.is_sold %}
+        <div class="alert alert-danger">This driver is sold. Please choose another.</div>
+      {% else %}
+        <a class="btn btn-primary" href="{{ TELEGRAM_URL }}" target="_blank" rel="noopener noreferrer">
+          Contact via Telegram ({{ TELEGRAM_USERNAME }})
+        </a>
+        <p style="margin-top:6px">
+          <small>Reference: Driver #{{ driver.dr_id }} — {{ driver.full_name }}</small>
+        </p>
+        <!-- Optional deep link to open the Telegram app directly:
+        <p><a class="btn" href="tg://resolve?domain={{ TELEGRAM_USERNAME.lstrip('@') }}">Open in Telegram App</a></p>
+        -->
+      {% endif %}
+
+    {% else %}
+      <!-- Admin/superuser view -->
+      <h4>Admin tools</h4>
+      <p>You’re signed in as an admin/superuser. Customers see a Telegram button here.</p>
+      <p><small>Reference: Driver #{{ driver.dr_id }} — {{ driver.full_name }}</small></p>
+      <!-- Keep or remove the old form as you prefer -->
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

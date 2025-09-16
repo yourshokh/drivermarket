@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>My Page</h3>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <label>{{ form.full_name.label }}</label>{{ form.full_name }}
+  <label>{{ form.phone.label }}</label>{{ form.phone }}
+  <label>{{ form.company.label }}</label>{{ form.company }}
+  <button class="btn btn-primary" type="submit">Save</button>
+</form>
+{% endblock %}
